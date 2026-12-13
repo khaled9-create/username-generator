@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0d10" />
+  <meta name="description" content="ولّد أسماء مستخدمين قصيرة لـ Discord وTikTok، واحفظ المفضلة واستبعد الأسماء المحجوزة." />
+  <title>مولّد اليوزرات الذكي — Discord & TikTok</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0d10;
+      --card: #13161c;
+      --border: #222732;
+      --text: #f1f5f9;
+      --muted: #8b95a5;
+      --accent: #6875ff;
+      --accent-hover: #5662e8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 32px 16px 48px;
+      background: radial-gradient(ellipse at top, #171b27 0, var(--bg) 58%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    }
+    button, input, select { font: inherit; }
+    button, select { cursor: pointer; }
+    .container { width: min(100%, 760px); margin-inline: auto; }
+    header { margin-bottom: 26px; text-align: center; }
+    .eyebrow { margin-bottom: 8px; color: #aab2ff; font-size: .82rem; font-weight: 700; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.55rem, 5vw, 2rem); letter-spacing: -.5px; }
+    header p { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.7; }
+    .panel, .item, .empty {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--card);
+    }
+    .panel { margin-bottom: 22px; padding: 20px; }
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 14px; margin-bottom: 16px; }
+    label { display: block; margin-bottom: 7px; color: var(--muted); font-size: .85rem; }
+    select, input {
+      width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; outline: none; background: #0e1116; color: var(--text);
+    }
+    select:focus, input:focus, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .btn-primary {
+      width: 100%; min-height: 46px; border: 0; border-radius: 10px; background: var(--accent);
+      color: #fff; font-weight: 700; transition: background .2s;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab, .btn-sm {
+      border: 1px solid var(--border); border-radius: 9px; background: #1b2029; color: var(--text);
+      text-decoration: none; transition: border-color .15s, color .15s;
+    }
+    .tab { padding: 9px 13px; color: var(--muted); }
+    .tab.active { border-color: var(--accent); background: rgba(104, 117, 255, .12); color: var(--text); }
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .item { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 12px 14px; }
+    .username { direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere; font: 600 1.1rem ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .actions { display: flex; flex-wrap: wrap; gap: 7px; }
+    .btn-sm { display: inline-flex; min-height: 34px; align-items: center; justify-content: center; padding: 6px 9px; font-size: .82rem; }
+    .btn-sm:hover { border-color: #3a4354; }
+    .btn-fav.saved { border-color: rgba(245, 158, 11, .45); color: var(--warning); }
+    .btn-taken:hover { border-color: rgba(239, 68, 68, .5); color: var(--danger); }
+    .empty { padding: 28px 16px; border-style: dashed; color: var(--muted); text-align: center; }
+    .hint { margin: 12px 2px 0; color: var(--muted); font-size: .8rem; line-height: 1.6; }
+    .toast {
+      position: fixed; z-index: 2; bottom: 20px; left: 50%; max-width: calc(100vw - 32px);
+      transform: translate(-50%, 8px); border: 1px solid #343b49; border-radius: 10px;
+      padding: 10px 16px; background: #1e2430; color: #fff; opacity: 0; pointer-events: none;
+      transition: opacity .2s, transform .2s;
+    }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+    @media (max-width: 480px) {
+      body { padding: 24px 12px 40px; }
+      .panel { padding: 15px; }
+      .item { align-items: flex-start; }
+      .actions { width: 100%; }
+      .btn-sm { flex: 1 1 auto; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="eyebrow">أسماء قصيرة على ذوقك</div>
+      <h1>مولّد اليوزرات الذكي</h1>
+      <p>أنشئ اقتراحات لـ Discord وTikTok، واحفظ المفضلة أو استبعد الأسماء التي اخترتها.</p>
+    </header>
+
+    <section class="panel" aria-label="إعدادات التوليد">
+      <div class="controls">
+        <div>
+          <label for="platform">المنصة</label>
+          <select id="platform">
+            <option value="discord">Discord</option>
+            <option value="tiktok">TikTok</option>
+          </select>
+        </div>
+        <div>
+          <label for="style">الستايل</label>
+          <select id="style">
+            <option value="clean">ناعم / مرتب</option>
+            <option value="semi4">شبه رباعي (نقطة أو شرطة سفلية)</option>
+            <option value="leet">حروف وأرقام (Leet)</option>
+            <option value="gaming">قيمنق / كلمات قصيرة</option>
+          </select>
+        </div>
+        <div>
+          <label for="length">عدد الخانات</label>
+          <select id="length">
+            <option value="3">3 خانات</option>
+            <option value="4" selected>4 خانات</option>
+            <option value="5">5 خانات</option>
+            <option value="6">6 خانات</option>
+          </select>
+        </div>
+        <div>
+          <label for="keyword">حروف مفضلة (اختياري)</label>
+          <input id="keyword" type="text" maxlength="10" placeholder="مثال: kh أو rx" autocomplete="off" />
+        </div>
+      </div>
+      <button class="btn-primary" id="generate" type="button">توليد 10 يوزرات</button>
+      <p class="hint">الاقتراحات لا تتحقق من توفر الاسم؛ تأكد من توفره وقواعد المنصة داخل التطبيق.</p>
+    </section>
+
+    <nav class="tabs" aria-label="قوائم اليوزرات">
+      <button class="tab active" id="tab-generated" type="button" aria-pressed="true">النتائج المولدة</button>
+      <button class="tab" id="tab-favorites" type="button" aria-pressed="false">المفضلة (<span id="fav-count">0</span>)</button>
+      <button class="tab" id="tab-taken" type="button" aria-pressed="false">المستبعدة (<span id="taken-count">0</span>)</button>
+    </nav>
+    <section id="list" class="list" aria-live="polite" aria-label="قائمة اليوزرات"></section>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    "use strict";
+
+    const letters = "abcdefghijklmnopqrstuvwxyz";
+    const vowels = "aeiou";
+    const consonants = "bcdfghjklmnpqrstvwxyz";
+    const leet = "43107xzvkq";
+    const gamingWords = ["rix", "vex", "nox", "zen", "kai", "lyn", "rex", "fox", "ace", "arc", "sky", "ash", "evo", "neo", "hex"];
+    const storageKeys = { favorites: "ug_favs", taken: "ug_taken" };
+    let currentTab = "generated";
+    let generated = [];
+    let favorites = loadList(storageKeys.favorites);
+    let taken = loadList(storageKeys.taken);
+    let toastTimer;
+
+    function loadList(key) {
+      try {
+        const value = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(value)
+          ? [...new Set(value.filter(user => typeof user === "string" && /^[a-z0-9._]{2,32}$/.test(user) && !user.startsWith(".") && !user.endsWith(".") && !user.includes("..")))]
+          : [];
+      } catch (error) {
+        console.error(`تعذر قراءة ${key} من التخزين المحلي`, error);
+        return [];
+      }
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(storageKeys.favorites, JSON.stringify(favorites));
+        localStorage.setItem(storageKeys.taken, JSON.stringify(taken));
+      } catch (error) {
+        console.error("تعذر حفظ القوائم في التخزين المحلي", error);
+        showToast("تعذر حفظ التغييرات في هذا المتصفح");
+      }
+      document.getElementById("fav-count").textContent = favorites.length;
+      document.getElementById("taken-count").textContent = taken.length;
+    }
+
+    function randChar(pool) {
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function cleanInput(value) {
+      return value.toLowerCase().replace(/[^a-z0-9]/g, "");
+    }
+
+    function isValidForPlatform(user, platform) {
+      if (!/^[a-z0-9._]{2,32}$/.test(user) || user.startsWith(".") || user.endsWith(".") || user.includes("..")) return false;
+      return platform !== "tiktok" || user.length <= 24;
+    }
+
+    function fillToLength(base, length, pool) {
+      let result = base.slice(0, length);
+      while (result.length < length) result += randChar(pool);
+      return result;
+    }
+
+    function makeOne(style, length, keyword) {
+      const base = cleanInput(keyword).slice(0, length);
+      if (style === "semi4" && length >= 3) {
+        const result = fillToLength(base, length - 1, letters + "0123456789");
+        const separator = Math.random() > 0.45 ? "." : "_";
+        const position = 1 + Math.floor(Math.random() * (result.length - 1));
+        return result.slice(0, position) + separator + result.slice(position);
+      }
+      if (style === "leet") return fillToLength(base, length, letters + leet);
+      if (style === "gaming") {
+        const word = base || randChar(gamingWords);
+        if (length <= 3) return fillToLength(word, length, letters);
+        const leftLength = Math.min(word.length, length - 2);
+        const left = fillToLength(word.slice(0, leftLength), leftLength, letters);
+        return left + (Math.random() > 0.5 ? "_" : ".") + fillToLength("", length - left.length - 1, letters + "0123456789");
+      }
+
+      let result = base;
+      let useVowel = Math.random() > 0.5;
+      while (result.length < length) {
+        result += randChar(useVowel ? vowels : consonants);
+        useVowel = !useVowel;
+      }
+      return result.slice(0, length);
+    }
+
+    function generateList() {
+      const platform = document.getElementById("platform").value;
+      const style = document.getElementById("style").value;
+      const length = Number(document.getElementById("length").value);
+      const keyword = document.getElementById("keyword").value;
+      const results = new Set();
+      let attempts = 0;
+      while (results.size < 10 && attempts < 500) {
+        attempts += 1;
+        const user = makeOne(style, length, keyword);
+        if (!taken.includes(user) && isValidForPlatform(user, platform)) results.add(user);
+      }
+      generated = [...results];
+      currentTab = "generated";
+      updateTabUI();
+      render();
+      if (generated.length < 10) showToast(`تم إنشاء ${generated.length} اقتراحات جديدة`);
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(`تم نسخ: ${text}`);
+      } catch (error) {
+        console.error("تعذر نسخ الاسم إلى الحافظة", error);
+        showToast("تعذر النسخ؛ انسخ الاسم يدوياً");
+      }
+    }
+
+    function toggleFavorite(user) {
+      favorites = favorites.includes(user) ? favorites.filter(item => item !== user) : [...favorites, user];
+      saveStorage();
+      render();
+    }
+
+    function markTaken(user) {
+      if (!taken.includes(user)) taken.push(user);
+      generated = generated.filter(item => item !== user);
+      favorites = favorites.filter(item => item !== user);
+      saveStorage();
+      render();
+    }
+
+    function restoreTaken(user) {
+      taken = taken.filter(item => item !== user);
+      saveStorage();
+      render();
+    }
+
+    function updateTabUI() {
+      document.querySelectorAll(".tab").forEach(tab => {
+        const active = tab.id === `tab-${currentTab}`;
+        tab.classList.toggle("active", active);
+        tab.setAttribute("aria-pressed", String(active));
+      });
+    }
+
+    function createButton(label, action, className = "btn-sm") {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = className;
+      button.textContent = label;
+      button.addEventListener("click", action);
+      return button;
+    }
+
+    function render() {
+      const list = document.getElementById("list");
+      const platform = document.getElementById("platform").value;
+      const items = currentTab === "generated" ? generated : currentTab === "favorites" ? favorites : taken;
+      list.replaceChildren();
+      if (items.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "لا توجد عناصر هنا حالياً.";
+        list.append(empty);
+        return;
+      }
+
+      for (const user of items) {
+        const row = document.createElement("article");
+        row.className = "item";
+        const name = document.createElement("span");
+        name.className = "username";
+        name.textContent = user;
+        row.append(name);
+        const actions = document.createElement("div");
+        actions.className = "actions";
+        if (currentTab === "taken") {
+          actions.append(createButton("استرجاع", () => restoreTaken(user)));
+        } else {
+          actions.append(createButton("نسخ", () => copyText(user)));
+          if (platform === "tiktok") {
+            const link = document.createElement("a");
+            link.className = "btn-sm";
+            link.href = `https://www.tiktok.com/@${encodeURIComponent(user)}`;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "فتح في TikTok ↗";
+            actions.append(link);
+          } else {
+            actions.append(createButton("نسخ للفحص في Discord", () => copyText(user)));
+          }
+          const isFavorite = favorites.includes(user);
+          actions.append(createButton(isFavorite ? "★ محفوظ" : "☆ مفضلة", () => toggleFavorite(user), `btn-sm btn-fav${isFavorite ? " saved" : ""}`));
+          actions.append(createButton("محجوز ✕", () => markTaken(user), "btn-sm btn-taken"));
+        }
+        row.append(actions);
+        list.append(row);
+      }
+    }
+
+    document.getElementById("generate").addEventListener("click", generateList);
+    document.getElementById("platform").addEventListener("change", render);
+    for (const tab of ["generated", "favorites", "taken"]) {
+      document.getElementById(`tab-${tab}`).addEventListener("click", () => {
+        currentTab = tab;
+        updateTabUI();
+        render();
+      });
+    }
+
+    saveStorage();
+    generateList();
+  </script>
+</body>
+</html>

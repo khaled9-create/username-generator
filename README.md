@@ -1,2 +1,15 @@
-# username-generator
-Arabic-language username generator for Discord and TikTok
+# مولّد اليوزرات الذكي
+
+موقع عربي بسيط لتوليد اقتراحات أسماء مستخدمين لـ Discord وTikTok. يعمل بالكامل في المتصفح دون خادم أو تبعيات خارجية، ويحفظ المفضلة والأسماء المستبعدة في التخزين المحلي للمتصفح.
+
+## الاستخدام محلياً
+
+افتح `index.html` في متصفح حديث. ميزة النسخ إلى الحافظة تعمل في السياقات الآمنة مثل `https://` أو `localhost`.
+
+## النشر على GitHub Pages
+
+يُنشر الموقع تلقائياً من فرع `main` باستخدام GitHub Actions عند دفع تغييرات إلى `index.html`. بعد تفعيل GitHub Pages على المستودع، سيكون الرابط:
+
+`https://khaled9-create.github.io/username-generator/`
+
+الاقتراحات لا تفحص توفر أسماء المستخدمين؛ تحقق من الاسم داخل المنصة نفسها.
